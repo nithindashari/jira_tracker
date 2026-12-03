@@ -597,6 +597,24 @@
     return;
 	}
 
+	// Reset panel styling when restoring from minimized mode.
+    panel.style.cssText = `
+        position:fixed;
+        right:16px;
+        bottom:16px;
+        z-index:2147483647;
+        background:#fff;
+        color:#222;
+        border:1px solid #bbb;
+        border-radius:10px;
+        padding:12px;
+        width:300px;
+        max-height:75vh;
+        overflow:auto;
+        box-shadow:0 3px 16px #0003;
+        font:12px Arial,sans-serif;
+    `;
+
     const heading = document.createElement('div');
 
 	heading.style.cssText =
