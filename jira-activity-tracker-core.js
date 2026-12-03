@@ -7,7 +7,7 @@
       console.error('[Jira Tracker] Configuration missing.');
       return;
     }
-    const TRACKER_VERSION = '3.7.0';
+    const TRACKER_VERSION = '3.7.1';
 
     const {
       JIRA_CLOUD_ID,
