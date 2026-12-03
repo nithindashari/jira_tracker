@@ -622,7 +622,7 @@
 	  'margin-bottom:8px;';
 
 	const headingTitle = document.createElement('b');
-	headingTitle.textContent = 'Nithin - Jira Activity Tracker';
+	headingTitle.textContent = 'My Jira Activity Tracker';
 	headingTitle.style.fontSize = '15px';
 
 	const versionLabel = document.createElement('span');
