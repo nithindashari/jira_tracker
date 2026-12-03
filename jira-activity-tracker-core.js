@@ -7,7 +7,7 @@
       console.error('[Jira Tracker] Configuration missing.');
       return;
     }
-    const TRACKER_VERSION = '3.7.1';
+    const TRACKER_VERSION = '3.7.2';
 
     const {
       JIRA_CLOUD_ID,
@@ -2242,22 +2242,26 @@
 
   // Resume tracking when the laptop wakes up or Jira tab becomes active.
   function resumeTracker() {
-    if (
-      document.visibilityState !== 'visible' ||
-      !document.hasFocus()
-    ) {
-      return;
+    // Only recover a tab that is currently visible.
+    if (document.visibilityState !== 'visible') {
+        return;
     }
 
     const now = Date.now();
 
+    // Reset idle and timer state after waking or returning to the tab.
     lastActivity = now;
     lastTick = now;
 
     refreshData();
-    claimLease(now);
+
+    // Claim the tracking lease only when this tab actually has focus.
+    if (document.hasFocus()) {
+        claimLease(now);
+    }
+
     renderWidget();
-  }
+}
 
   window.addEventListener('focus', resumeTracker);
   window.addEventListener('pageshow', resumeTracker);
@@ -2284,12 +2288,26 @@
   setInterval(() => {
     const now = Date.now();
 
-    const elapsed = Math.max(
-      0,
-      Math.min((now - lastTick) / 1000, 10)
-    );
+    const gapMs = now - lastTick;
+
+    // Detect a suspended timer after laptop sleep or browser throttling.
+    const wasSuspended = gapMs > 15000;
+
+    // Never count the time spent sleeping.
+    const elapsed = wasSuspended
+        ? 0
+        : Math.max(0, Math.min(gapMs / 1000, 10));
 
     lastTick = now;
+
+    // Recover the idle state when a visible, focused tab resumes.
+    if (
+        wasSuspended &&
+        document.visibilityState === 'visible' &&
+        document.hasFocus()
+    ) {
+        lastActivity = now;
+    }
 
     const date = today();
 
